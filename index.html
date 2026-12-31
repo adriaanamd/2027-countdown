@@ -477,13 +477,13 @@
           y: H,
           tx: 0,
           ty: ty ?? rnd(H * 0.12, H * 0.5),
-          vy: -rnd(9, 13) * (H / 800 + 0.5),
+          vy: -rnd(13, 18) * (H / 800 + 0.5),
           hue: hue ?? rnd(0, 360),
           trail: [],
         });
       }
       function burst(x, y, hue) {
-        const n = rnd(70, 130) | 0,
+        const n = rnd(110, 180) | 0,
           type = Math.random(),
           two = Math.random() < 0.4,
           h2 = (hue + rnd(40, 180)) % 360;
@@ -502,7 +502,7 @@
             vx: Math.cos(a) * sp,
             vy: Math.sin(a) * sp,
             life: 1,
-            decay: rnd(0.008, 0.018),
+            decay: rnd(0.006, 0.014),
             hue: two && i % 2 ? h2 : hue,
             sz: rnd(1.2, 2.6),
             tw: Math.random() < 0.25,
@@ -640,12 +640,12 @@
         );
         if (s === "count") auto = 0;
         if (s === "greet") {
-          auto = 0.012;
-          salvo(6, 250);
+          auto = 0.025;
+          salvo(10, 180);
         }
         if (s === "ny") {
-          auto = 0.09;
-          salvo(30, 120);
+          auto = 0.18;
+          salvo(50, 70);
           finale = true;
         }
       }
@@ -658,7 +658,7 @@
           show("greet");
           const s = Math.ceil(left / 1000);
           $("mini").textContent = pad((s / 60) | 0) + ":" + pad(s % 60);
-          if (s <= 10) auto = 0.05;
+          if (s <= 10) auto = 0.12;
         } else {
           show("count");
           const s = Math.ceil(left / 1000);
@@ -669,10 +669,10 @@
           $("now").textContent =
             "Philippine Standard Time · " + phFmt.format(n);
           if (left <= 11000) {
-            auto = 0.06;
+            auto = 0.12;
           } // final-seconds pre-show
-          else if (left <= 60000) auto = 0.015;
-          else auto = 0.003;
+          else if (left <= 60000) auto = 0.035;
+          else auto = 0.008;
         } // ambient
       }
       tick();
