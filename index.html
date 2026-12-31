@@ -1,0 +1,638 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Countdown to 2027 · Philippine Standard Time</title>
+    <meta
+      name="description"
+      content="New Year countdown from 2026 to 2027 in Philippine Standard Time, with fireworks."
+    />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;1,300;1,500&family=Outfit:wght@200;300;500&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --gold: hsl(42, 80%, 70%);
+        --ink: hsl(230, 45%, 4%);
+      }
+      * {
+        box-sizing: border-box;
+        margin: 0;
+      }
+      html,
+      body {
+        height: 100%;
+        overflow: hidden;
+        background: var(--ink);
+        color: #fff;
+        font-family: "Outfit", sans-serif;
+      }
+      body {
+        background: radial-gradient(
+          ellipse at 50% 120%,
+          hsl(215, 70%, 16%) 0%,
+          hsl(235, 50%, 7%) 50%,
+          var(--ink) 100%
+        );
+      }
+      #stars,
+      #fx {
+        position: fixed;
+        inset: 0;
+        width: 100%;
+        height: 100%;
+      }
+      #fx {
+        mix-blend-mode: screen;
+      }
+      .grain {
+        position: fixed;
+        inset: 0;
+        pointer-events: none;
+        opacity: 0.07;
+        z-index: 5;
+        background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+      }
+      .skyline {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        height: 16vh;
+        z-index: 1;
+        pointer-events: none;
+        background: linear-gradient(to top, #02030a 30%, transparent);
+      }
+      main {
+        position: relative;
+        z-index: 3;
+        height: 100%;
+        display: grid;
+        place-items: center;
+        text-align: center;
+        padding: 2rem;
+        pointer-events: none;
+      }
+      .stage {
+        display: none;
+        animation: in 1.4s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+      }
+      .stage.on {
+        display: block;
+      }
+      @keyframes in {
+        from {
+          opacity: 0;
+          transform: translateY(24px) scale(0.97);
+          filter: blur(10px);
+        }
+      }
+      .eyebrow {
+        font-weight: 200;
+        letter-spacing: 0.6em;
+        text-transform: uppercase;
+        font-size: clamp(0.7rem, 1.6vw, 1rem);
+        color: var(--gold);
+        padding-left: 0.6em;
+      }
+      .years {
+        font-family: "Cormorant Garamond", serif;
+        font-weight: 300;
+        font-size: clamp(1.4rem, 4vw, 2.4rem);
+        letter-spacing: 0.3em;
+        margin: 1rem 0 2.5rem;
+        opacity: 0.8;
+      }
+      .years b {
+        font-weight: 500;
+        color: var(--gold);
+      }
+      .clock {
+        display: flex;
+        gap: clamp(0.8rem, 3.5vw, 3rem);
+        justify-content: center;
+      }
+      .unit {
+        min-width: clamp(64px, 15vw, 170px);
+        padding: clamp(1rem, 3vw, 2rem) 0.5rem;
+        border-radius: 20px;
+        background: linear-gradient(
+          160deg,
+          rgba(255, 255, 255, 0.1),
+          rgba(255, 255, 255, 0.02)
+        );
+        backdrop-filter: blur(14px);
+        box-shadow:
+          0 20px 60px rgba(0, 0, 0, 0.5),
+          inset 0 1px 0 rgba(255, 255, 255, 0.18);
+      }
+      .num {
+        display: block;
+        font-weight: 200;
+        font-size: clamp(2.4rem, 9vw, 7rem);
+        line-height: 1;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.02em;
+        text-shadow: 0 0 40px hsla(42, 90%, 65%, 0.35);
+      }
+      .lbl {
+        display: block;
+        margin-top: 0.8rem;
+        font-size: clamp(0.55rem, 1.2vw, 0.8rem);
+        letter-spacing: 0.4em;
+        text-transform: uppercase;
+        opacity: 0.55;
+        padding-left: 0.4em;
+      }
+      .now {
+        margin-top: 2.5rem;
+        font-weight: 200;
+        letter-spacing: 0.25em;
+        font-size: clamp(0.7rem, 1.5vw, 0.95rem);
+        opacity: 0.6;
+        font-variant-numeric: tabular-nums;
+      }
+      h2,
+      h1.big {
+        font-family: "Cormorant Garamond", serif;
+        font-style: italic;
+        font-weight: 300;
+        line-height: 1.05;
+        font-size: clamp(3rem, 13vw, 10rem);
+        letter-spacing: 0.01em;
+        color: #fff;
+        text-shadow: 0 0 60px hsla(42, 90%, 65%, 0.5);
+      }
+      .greet h2 {
+        color: var(--gold);
+      }
+      .sub {
+        margin-top: 1.5rem;
+        font-weight: 200;
+        letter-spacing: 0.3em;
+        font-size: clamp(0.8rem, 2vw, 1.2rem);
+        text-transform: uppercase;
+        opacity: 0.85;
+      }
+      .mini {
+        margin-top: 2.5rem;
+        font-size: clamp(1.6rem, 5vw, 3rem);
+        font-weight: 200;
+        font-variant-numeric: tabular-nums;
+        letter-spacing: 0.2em;
+      }
+      .ny h1.big {
+        font-style: normal;
+        font-weight: 500;
+        font-size: clamp(5rem, 26vw, 22rem);
+        letter-spacing: 0.06em;
+        background: linear-gradient(180deg, #fff 20%, var(--gold));
+        -webkit-background-clip: text;
+        background-clip: text;
+        color: transparent;
+        filter: drop-shadow(0 0 50px hsla(42, 90%, 60%, 0.5));
+      }
+      #tap {
+        position: fixed;
+        bottom: 1.2rem;
+        left: 0;
+        right: 0;
+        text-align: center;
+        z-index: 4;
+        font-size: 0.7rem;
+        letter-spacing: 0.35em;
+        text-transform: uppercase;
+        opacity: 0.35;
+      }
+      @media (max-width: 520px) {
+        .clock {
+          gap: 0.5rem;
+        }
+        .unit {
+          border-radius: 14px;
+        }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .stage {
+          animation: none;
+        }
+      }
+      #test {
+        position: fixed;
+        top: 0.8rem;
+        right: 0.8rem;
+        z-index: 10;
+        font-size: 0.7rem;
+        letter-spacing: 0.08em;
+      }
+      #test button.tg {
+        background: rgba(255, 255, 255, 0.1);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.25);
+        border-radius: 8px;
+        padding: 0.4rem 0.7rem;
+        cursor: pointer;
+        font: inherit;
+      }
+      #test .box {
+        display: none;
+        margin-top: 0.4rem;
+        flex-direction: column;
+        gap: 0.35rem;
+        padding: 0.6rem;
+        border-radius: 12px;
+        background: rgba(8, 10, 25, 0.85);
+        backdrop-filter: blur(10px);
+        border: 1px solid rgba(255, 255, 255, 0.15);
+      }
+      #test.open .box {
+        display: flex;
+      }
+      #test .box button {
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
+        border: 0;
+        border-radius: 6px;
+        padding: 0.45rem 0.7rem;
+        cursor: pointer;
+        font: inherit;
+        text-align: left;
+      }
+      #test .box button:hover {
+        background: rgba(255, 255, 255, 0.2);
+      }
+    </style>
+  </head>
+  <body>
+    <canvas id="stars"></canvas><canvas id="fx"></canvas>
+    <div class="skyline"></div>
+    <div class="grain"></div>
+    <main>
+      <section id="count" class="stage on" aria-live="off">
+        <p class="eyebrow">Countdown to the New Year</p>
+        <p class="years">2026 &nbsp;→&nbsp; <b>2027</b></p>
+        <div class="clock" role="timer">
+          <div class="unit">
+            <span class="num" id="d">00</span><span class="lbl">Days</span>
+          </div>
+          <div class="unit">
+            <span class="num" id="h">00</span><span class="lbl">Hours</span>
+          </div>
+          <div class="unit">
+            <span class="num" id="m">00</span><span class="lbl">Minutes</span>
+          </div>
+          <div class="unit">
+            <span class="num" id="s">00</span><span class="lbl">Seconds</span>
+          </div>
+        </div>
+        <p class="now" id="now"></p>
+      </section>
+      <section id="greet" class="stage greet" aria-live="polite">
+        <p class="eyebrow">A very special moment</p>
+        <h2 id="bday">Happy Birthday!</h2>
+        <p class="sub" id="bsub">Make a wish — 2027 is almost here</p>
+        <p class="mini" id="mini"></p>
+      </section>
+      <section id="ny" class="stage ny" aria-live="polite">
+        <p class="eyebrow">Maligayang Bagong Taon</p>
+        <h1 class="big">2027</h1>
+        <p class="sub">Happy New Year!</p>
+      </section>
+    </main>
+    <div id="test">
+      <button class="tg" id="tt" aria-expanded="false">Test mode</button>
+      <div class="box">
+        <button data-t="2026-12-31T23:57:50">
+          ▶ 10s before birthday greeting (11:58 PM)
+        </button>
+        <button data-t="2026-12-31T23:59:50">▶ 10s before 2027 (12 MN)</button>
+        <button data-t="2027-01-01T00:00:00">▶ Jump to 2027</button>
+        <button data-t="2026-12-30T12:00:00">
+          ▶ Normal countdown (Dec 30)
+        </button>
+        <button data-t="live">⟲ Back to live time</button>
+        <button id="skip-birthday" aria-pressed="false">
+          Skip birthday greeting: Off
+        </button>
+      </div>
+    </div>
+    <p id="tap">
+      Tap anywhere for fireworks · Philippine Standard Time (UTC+8)
+    </p>
+
+    <script>
+      const $ = (id) => document.getElementById(id);
+      /* ---------- CONFIG ---------- */
+      const params = new URLSearchParams(location.search);
+      const NAME = params.get("name") || ""; // ?name=Juan adds a name to the greeting
+      let skipBirthday = params.has("skipBirthday");
+      const TARGET = Date.parse("2027-01-01T00:00:00+08:00"); // 12MN PHT
+      const GREET = TARGET - 2 * 60 * 1000; // 11:58PM PHT
+      /* Test any moment in PH time: ?t=2026-12-31T23:57:50  (clock keeps ticking from there) */
+      let sim = params.get("t") ? Date.parse(params.get("t") + "+08:00") : null;
+      let skew = 0; // correction against server clock so wrong device clocks still show true PST
+      let t0 = performance.now();
+      function now() {
+        return sim !== null
+          ? sim + (performance.now() - t0)
+          : Date.now() + skew;
+      }
+      /* Sync to real Philippine time: timeapi.io (Asia/Manila) -> falls back to HTTP Date header.
+   Note: PAGASA's official PhST source is an NTP server (UDP), which browsers can't query directly. */
+      async function sync() {
+        if (sim !== null) return;
+        const a = performance.now();
+        try {
+          const r = await fetch(
+            "https://timeapi.io/api/Time/current/zone?timeZone=Asia/Manila",
+            { cache: "no-store" },
+          );
+          const j = await r.json(),
+            rtt = performance.now() - a;
+          const ms = Date.parse(j.dateTime.slice(0, 23) + "+08:00"); // PH wall time -> UTC ms
+          if (isNaN(ms)) throw 0;
+          skew = ms + rtt / 2 - Date.now();
+          setSrc("timeapi.io · Asia/Manila");
+          return;
+        } catch (e) {}
+        try {
+          const r = await fetch(location.href, {
+            method: "HEAD",
+            cache: "no-store",
+          });
+          const d = Date.parse(r.headers.get("date"));
+          if (!isNaN(d)) {
+            skew = d - Date.now();
+            setSrc("server clock");
+          }
+        } catch (e) {}
+      }
+      let src = "device clock";
+      function setSrc(x) {
+        src = x;
+        $("tap").textContent =
+          "Tap anywhere for fireworks · Philippine Standard Time (UTC+8) · synced via " +
+          x;
+      }
+      sync();
+      setInterval(sync, 300000);
+
+      const pad = (n) => String(n).padStart(2, "0");
+      const phFmt = new Intl.DateTimeFormat("en-PH", {
+        timeZone: "Asia/Manila",
+        weekday: "short",
+        month: "short",
+        day: "numeric",
+        year: "numeric",
+        hour: "numeric",
+        minute: "2-digit",
+        second: "2-digit",
+        hour12: true,
+      });
+      if (NAME) $("bday").textContent = "Happy Birthday, " + NAME + "!";
+
+      /* ---------- STARS ---------- */
+      const sc = $("stars"),
+        sx = sc.getContext("2d");
+      let stars = [];
+      function sizeStars() {
+        sc.width = innerWidth;
+        sc.height = innerHeight;
+        stars = Array.from({ length: Math.min(260, innerWidth / 4) }, () => ({
+          x: Math.random() * sc.width,
+          y: Math.random() * sc.height * 0.9,
+          r: Math.random() * 1.3 + 0.2,
+          p: Math.random() * 6,
+          s: 0.5 + Math.random() * 2,
+        }));
+      }
+      function drawStars(t) {
+        sx.clearRect(0, 0, sc.width, sc.height);
+        for (const s of stars) {
+          sx.globalAlpha =
+            0.25 + 0.75 * Math.abs(Math.sin((t / 1000) * s.s * 0.6 + s.p));
+          sx.fillStyle = "#fff";
+          sx.beginPath();
+          sx.arc(s.x, s.y, s.r, 0, 7);
+          sx.fill();
+        }
+      }
+
+      /* ---------- FIREWORKS ---------- */
+      const fc = $("fx"),
+        f = fc.getContext("2d");
+      let W,
+        H,
+        rockets = [],
+        parts = [],
+        auto = 0;
+      function size() {
+        const r = devicePixelRatio > 1 ? 1.5 : 1;
+        W = fc.width = innerWidth;
+        H = fc.height = innerHeight;
+        sizeStars();
+      }
+      addEventListener("resize", size);
+      size();
+      const rnd = (a, b) => a + Math.random() * (b - a);
+      function launch(x, ty, hue) {
+        rockets.push({
+          x: x ?? rnd(W * 0.1, W * 0.9),
+          y: H,
+          tx: 0,
+          ty: ty ?? rnd(H * 0.12, H * 0.5),
+          vy: -rnd(9, 13) * (H / 800 + 0.5),
+          hue: hue ?? rnd(0, 360),
+          trail: [],
+        });
+      }
+      function burst(x, y, hue) {
+        const n = rnd(70, 130) | 0,
+          type = Math.random(),
+          two = Math.random() < 0.4,
+          h2 = (hue + rnd(40, 180)) % 360;
+        for (let i = 0; i < n; i++) {
+          let a = (Math.PI * 2 * i) / n,
+            sp = rnd(1.5, 6.5);
+          if (type < 0.3)
+            sp = 5.2 + rnd(-0.1, 0.1); // ring
+          else if (type < 0.45) {
+            const k = i % 2 ? 1 : 0.5;
+            sp = 5.5 * k;
+          } // double ring
+          parts.push({
+            x,
+            y,
+            vx: Math.cos(a) * sp,
+            vy: Math.sin(a) * sp,
+            life: 1,
+            decay: rnd(0.008, 0.018),
+            hue: two && i % 2 ? h2 : hue,
+            sz: rnd(1.2, 2.6),
+            tw: Math.random() < 0.25,
+          });
+        }
+        parts.push({
+          x,
+          y,
+          vx: 0,
+          vy: 0,
+          life: 1,
+          decay: 0.06,
+          hue,
+          sz: 40,
+          flash: 1,
+        });
+      }
+      function frame(t) {
+        f.globalCompositeOperation = "destination-out";
+        f.fillStyle = "rgba(0,0,0,.2)";
+        f.fillRect(0, 0, W, H);
+        f.globalCompositeOperation = "lighter";
+        if (auto > 0 && Math.random() < auto) launch();
+        for (let i = rockets.length - 1; i >= 0; i--) {
+          const r = rockets[i];
+          r.y += r.vy;
+          r.vy *= 0.985;
+          r.trail.push([r.x, r.y]);
+          if (r.trail.length > 10) r.trail.shift();
+          f.strokeStyle = `hsl(${r.hue},100%,80%)`;
+          f.lineWidth = 2;
+          f.beginPath();
+          r.trail.forEach(([x, y], j) => (j ? f.lineTo(x, y) : f.moveTo(x, y)));
+          f.stroke();
+          if (r.y <= r.ty || r.vy > -1.5) {
+            burst(r.x, r.y, r.hue);
+            rockets.splice(i, 1);
+          }
+        }
+        for (let i = parts.length - 1; i >= 0; i--) {
+          const p = parts[i];
+          if (p.flash) {
+            const g = f.createRadialGradient(
+              p.x,
+              p.y,
+              0,
+              p.x,
+              p.y,
+              p.sz * p.life * 3,
+            );
+            g.addColorStop(0, `hsla(${p.hue},100%,90%,${p.life * 0.6})`);
+            g.addColorStop(1, "transparent");
+            f.fillStyle = g;
+            f.fillRect(p.x - 150, p.y - 150, 300, 300);
+          } else {
+            p.vx *= 0.97;
+            p.vy = p.vy * 0.97 + 0.045;
+            p.x += p.vx;
+            p.y += p.vy;
+            const a = p.tw && Math.random() < 0.4 ? 0 : p.life;
+            f.fillStyle = `hsla(${p.hue},100%,${60 + p.life * 20}%,${a})`;
+            f.beginPath();
+            f.arc(p.x, p.y, p.sz * (0.4 + p.life * 0.6), 0, 7);
+            f.fill();
+          }
+          p.life -= p.decay;
+          if (p.life <= 0) parts.splice(i, 1);
+        }
+        if (parts.length > 2500) parts.splice(0, 500);
+        drawStars(t);
+        requestAnimationFrame(frame);
+      }
+      requestAnimationFrame(frame);
+      addEventListener("pointerdown", (e) => {
+        launch(e.clientX, e.clientY, undefined);
+      });
+      function salvo(n, gap) {
+        for (let i = 0; i < n; i++) setTimeout(() => launch(), i * gap);
+      }
+
+      /* ---------- TEST PANEL ---------- */
+      $("tt").onclick = (e) => {
+        e.stopPropagation();
+        const o = $("test").classList.toggle("open");
+        $("tt").setAttribute("aria-expanded", o);
+      };
+      $("test").addEventListener("pointerdown", (e) => e.stopPropagation());
+      const skipBirthdayButton = $("skip-birthday");
+      function updateSkipBirthdayButton() {
+        skipBirthdayButton.textContent = `Skip birthday greeting: ${skipBirthday ? "On" : "Off"}`;
+        skipBirthdayButton.setAttribute("aria-pressed", skipBirthday);
+      }
+      updateSkipBirthdayButton();
+      skipBirthdayButton.onclick = () => {
+        skipBirthday = !skipBirthday;
+        updateSkipBirthdayButton();
+        tick();
+      };
+      document.querySelectorAll("#test [data-t]").forEach(
+        (b) =>
+          (b.onclick = () => {
+            const v = b.dataset.t;
+            if (v === "live") {
+              sim = null;
+            } else {
+              sim = Date.parse(v + "+08:00");
+              t0 = performance.now();
+            }
+            rockets.length = 0;
+            parts.length = 0;
+            stage = "";
+            tick();
+          }),
+      );
+      if (params.has("test")) $("test").classList.add("open");
+      /* ---------- STATE MACHINE ---------- */
+      let stage = "",
+        finale = false;
+      function show(s) {
+        if (s === stage) return;
+        stage = s;
+        ["count", "greet", "ny"].forEach((k) =>
+          $(k).classList.toggle("on", k === s),
+        );
+        if (s === "count") auto = 0;
+        if (s === "greet") {
+          auto = 0.012;
+          salvo(6, 250);
+        }
+        if (s === "ny") {
+          auto = 0.09;
+          salvo(30, 120);
+          finale = true;
+        }
+      }
+      setInterval(() => {}, 1000);
+      function tick() {
+        const n = now(),
+          left = TARGET - n;
+        if (left <= 0) show("ny");
+        else if (!skipBirthday && n >= GREET) {
+          show("greet");
+          const s = Math.ceil(left / 1000);
+          $("mini").textContent = pad((s / 60) | 0) + ":" + pad(s % 60);
+          if (s <= 10) auto = 0.05;
+        } else {
+          show("count");
+          const s = Math.ceil(left / 1000);
+          $("d").textContent = pad((s / 86400) | 0);
+          $("h").textContent = pad(((s % 86400) / 3600) | 0);
+          $("m").textContent = pad(((s % 3600) / 60) | 0);
+          $("s").textContent = pad(s % 60);
+          $("now").textContent =
+            "Philippine Standard Time · " + phFmt.format(n);
+          if (left <= 11000) {
+            auto = 0.06;
+          } // final-seconds pre-show
+          else if (left <= 60000) auto = 0.015;
+          else auto = 0.003;
+        } // ambient
+      }
+      tick();
+      setInterval(tick, 200);
+    </script>
+  </body>
+</html>
