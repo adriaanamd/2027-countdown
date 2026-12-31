@@ -357,6 +357,7 @@
       let sim = params.get("t") ? Date.parse(params.get("t") + "+08:00") : null;
       let skew = 0; // correction against server clock so wrong device clocks still show true PST
       let t0 = performance.now();
+      let clockSource = params.get("clock") === "system" ? "system" : "api";
       function now() {
         return sim !== null
           ? sim + (performance.now() - t0)
@@ -365,7 +366,8 @@
       /* Sync to real Philippine time: timeapi.io (Asia/Manila) -> falls back to HTTP Date header.
    Note: PAGASA's official PhST source is an NTP server (UDP), which browsers can't query directly. */
       async function sync() {
-        if (sim !== null) return;
+        if (sim !== null || clockSource === "system") return;
+        const source = clockSource;
         const a = performance.now();
         try {
           const r = await fetch(
@@ -376,17 +378,20 @@
             rtt = performance.now() - a;
           const ms = Date.parse(j.dateTime.slice(0, 23) + "+08:00"); // PH wall time -> UTC ms
           if (isNaN(ms)) throw 0;
+          if (clockSource !== source) return;
           skew = ms + rtt / 2 - Date.now();
           setSrc("timeapi.io · Asia/Manila");
           return;
         } catch (e) {}
         try {
+          if (clockSource !== source) return;
           const r = await fetch(location.href, {
             method: "HEAD",
             cache: "no-store",
           });
           const d = Date.parse(r.headers.get("date"));
           if (!isNaN(d)) {
+            if (clockSource !== source) return;
             skew = d - Date.now();
             setSrc("server clock");
           }
@@ -399,7 +404,13 @@
           "Tap anywhere for fireworks · Philippine Standard Time (UTC+8) · synced via " +
           x;
       }
-      sync();
+      $("clock-source").value = clockSource;
+      if (clockSource === "system") {
+        skew = 0;
+        setSrc("device clock");
+      } else {
+        sync();
+      }
       setInterval(sync, 300000);
 
       const pad = (n) => String(n).padStart(2, "0");
@@ -579,6 +590,16 @@
         $("tt").setAttribute("aria-expanded", o);
       };
       $("test").addEventListener("pointerdown", (e) => e.stopPropagation());
+      $("clock-source").onchange = () => {
+        clockSource = $("clock-source").value;
+        if (clockSource === "system") {
+          skew = 0;
+          setSrc("device clock");
+        } else {
+          sync();
+        }
+        tick();
+      };
       const skipBirthdayButton = $("skip-birthday");
       function updateSkipBirthdayButton() {
         skipBirthdayButton.textContent = `Skip birthday greeting: ${skipBirthday ? "On" : "Off"}`;
@@ -596,6 +617,7 @@
             const v = b.dataset.t;
             if (v === "live") {
               sim = null;
+              if (clockSource === "api") sync();
             } else {
               sim = Date.parse(v + "+08:00");
               t0 = performance.now();
