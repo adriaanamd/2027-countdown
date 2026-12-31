@@ -264,6 +264,21 @@
       #test .box button:hover {
         background: rgba(255, 255, 255, 0.2);
       }
+      #test .clock-source {
+        display: grid;
+        gap: 0.25rem;
+        color: rgba(255, 255, 255, 0.7);
+        font-size: 0.65rem;
+        letter-spacing: 0.08em;
+      }
+      #test .clock-source select {
+        background: rgba(255, 255, 255, 0.08);
+        color: #fff;
+        border: 1px solid rgba(255, 255, 255, 0.12);
+        border-radius: 6px;
+        padding: 0.45rem 0.7rem;
+        font: inherit;
+      }
     </style>
   </head>
   <body>
@@ -305,6 +320,13 @@
     <div id="test">
       <button class="tg" id="tt" aria-expanded="false">Test mode</button>
       <div class="box">
+        <label class="clock-source" for="clock-source">
+          Clock source
+          <select id="clock-source">
+            <option value="api">API clock</option>
+            <option value="system">System clock</option>
+          </select>
+        </label>
         <button data-t="2026-12-31T23:57:50">
           ▶ 10s before birthday greeting (11:58 PM)
         </button>
